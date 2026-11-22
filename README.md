@@ -26,7 +26,8 @@ Install the prerequisites for your platform:
 ./scripts/setup_brew.sh
 ```
 
-## Other 
+## Other
+
 Optionally install [uv](https://docs.astral.sh/uv/getting-started/installation/), (and [bun](https://bun.com/docs/installation) if you plan to work on matter support), then set up a virtual environment and install the requirements:
 
 ```bash
@@ -38,6 +39,7 @@ uv sync
 ```
 
 ## Configuration & Usage
+
 Set up your configuration in matrix.toml
 
 ```bash
@@ -55,16 +57,10 @@ python3 main.py --simulate
 
 # Matter pairing
 
-Remove the existing cache with:
+To set up (or fix) Matter pairing, run the following command from the `matter` subdirectory (changing the path to your JavaScript runtime as appropriate):
 
-```
-pi@matrix2:~/matrix2/matter $ sudo rm -rf .matter
-```
-
-Run it with something like:
-
-```
-pi@matrix2:~/matrix2/matter $ sudo /home/pi/.bun/bin/bun run start
+```bash
+pi@matrix2:~/matrix2/matter $ sudo /home/pi/.bun/bin/bun run start --storage-clear --log-level=info
 ```
 
-It will print the QR code to the terminal that you can use for pairing!
+It will print the QR code to the terminal that you can scan for pairing! From here, you can commission your device with your hub(s) as desired. It should respond to commands but nothing will happen on the screen. Once done, Ctrl+C to exit this and run the app normally.
