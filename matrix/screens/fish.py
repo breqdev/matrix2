@@ -34,17 +34,20 @@ class MakeAFish(Screen[tuple[Image.Image, Image.Image]]):
 
                 return fish_64x48, fish_64x32
             case "makeafish":
-                data = self.fetch_url(
-                    "http://makea.fish/fishimg.php?s=11&t=x6362x&f=11",
-                ).content
-                fish = Image.open(io.BytesIO(data))
+                data = subprocess.run(
+                    [find_bun(), "scripts/makea_fish.js"],
+                    capture_output=True,
+                    check=True,
+                ).stdout
 
-                fish_64x64 = fish.copy()
-                fish_64x64.thumbnail((64, 64))
+                if not data:
+                    raise ValueError("No data returned from fish PNG conversion")
 
-                fish_64x32 = fish.copy()
-                fish_64x32.thumbnail((64, 32))
-                return fish_64x64, fish_64x32
+                fish_raw = Image.open(io.BytesIO(data))
+                fish_64x48 = fish_raw.resize((64, 48))
+                fish_64x32 = fish_raw.resize((64, 32))
+
+                return fish_64x48, fish_64x32
             case _:
                 assert_never(provider)
 
@@ -61,7 +64,7 @@ class MakeAFish(Screen[tuple[Image.Image, Image.Image]]):
 
         draw.rectangle((0, 0, 64, 64), fill="#0000F4")
 
-        image.paste(self.data[0])
+        image.paste(self.data[0], mask=self.data[0])
 
         match get_config().screens.fish.provider:
             case "amy":
@@ -79,7 +82,7 @@ class MakeAFish(Screen[tuple[Image.Image, Image.Image]]):
 
         draw.rectangle((0, 0, 64, 32), fill="#0000FF")
 
-        image.paste(self.data[1])
+        image.paste(self.data[1], mask=self.data[1])
 
         draw.text((39, 25), text="11:11", font=font, fill="#ffffff")
 
