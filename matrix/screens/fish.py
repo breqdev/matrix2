@@ -11,7 +11,7 @@ from matrix.utils.bun import find_bun
 from matrix.utils.config import get_config
 
 
-class MakeAFish(Screen[tuple[Image.Image, Image.Image]]):
+class MakeAFish(Screen[Image.Image]):
     CACHE_TTL = 5
 
     def fetch_data(self):
@@ -29,31 +29,24 @@ class MakeAFish(Screen[tuple[Image.Image, Image.Image]]):
                 if not data:
                     raise ValueError("No data returned from fish SVG conversion")
 
-                fish_64x48 = Image.open(io.BytesIO(data))
-                fish_64x32 = fish_64x48.resize((64, 32))
-
-                return fish_64x48, fish_64x32
+                return Image.open(io.BytesIO(data))
             case "makeafish":
-                data = self.fetch_url(
-                    "http://makea.fish/fishimg.php?s=11&t=x6362x&f=11",
-                ).content
-                fish = Image.open(io.BytesIO(data))
+                data = subprocess.run(
+                    [find_bun(), "scripts/makea_fish.js"],
+                    capture_output=True,
+                    check=True,
+                ).stdout
 
-                fish_64x64 = fish.copy()
-                fish_64x64.thumbnail((64, 64))
+                if not data:
+                    raise ValueError("No data returned from fish PNG conversion")
 
-                fish_64x32 = fish.copy()
-                fish_64x32.thumbnail((64, 32))
-                return fish_64x64, fish_64x32
+                return Image.open(io.BytesIO(data))
             case _:
                 assert_never(provider)
 
     def fallback_data(self):
         # transparent image
-        blank_64x64 = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-        blank_64x32 = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
-
-        return blank_64x64, blank_64x32
+        return Image.new("RGBA", (64, 48), (0, 0, 0, 0))
 
     def get_image_64x64(self):
         image = self.size.empty_image()
@@ -61,7 +54,8 @@ class MakeAFish(Screen[tuple[Image.Image, Image.Image]]):
 
         draw.rectangle((0, 0, 64, 64), fill="#0000F4")
 
-        image.paste(self.data[0])
+        fish = self.data.resize((64, 48))
+        image.paste(fish, mask=fish)  # apply transparency
 
         match get_config().screens.fish.provider:
             case "amy":
@@ -79,7 +73,8 @@ class MakeAFish(Screen[tuple[Image.Image, Image.Image]]):
 
         draw.rectangle((0, 0, 64, 32), fill="#0000FF")
 
-        image.paste(self.data[1])
+        fish = self.data.resize((64, 32))
+        image.paste(fish, mask=fish)  # apply transparency
 
         draw.text((39, 25), text="11:11", font=font, fill="#ffffff")
 
